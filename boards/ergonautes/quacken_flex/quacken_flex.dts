@@ -229,6 +229,9 @@ rp2040_gpio: &gpio0 {
     pinctrl-0 = <&i2c0_custom>;
     pinctrl-names = "default";
 
+    hcnt-offset = <250>;
+    lcnt-offset = <(-175)>;
+
     io_exp_gpio: pcal6524@23 {
         compatible = "nxp,pcal6524";
         status = "okay";

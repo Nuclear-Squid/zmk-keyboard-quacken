@@ -229,6 +229,34 @@ rp2040_gpio: &gpio0 {
     pinctrl-0 = <&i2c0_custom>;
     pinctrl-names = "default";
 
+    // Some lower-quality TRRS cables may struggle to properly carry out the
+    // I2C communication, as the capacitance of the cable between the SCL and
+    // VCC lines, combined with the pull-up resistors, create a low-pass filter
+    // that significantly slows down the rise time of the clock.
+    //
+    // In some cases, this can result in the I2C communication failing
+    // completely, as the rise time gets too slow for a rising edge to be
+    // considered `high` before the following falling edge.
+    //
+    // The two following properties (rp2040-specific) alter the time spent by
+    // the I2C clock in the high and low states, respectively. This is done to:
+    // 1. slightly slow down the bit-rate (107kHz -> 97kHz)
+    // 2. increase the positive duty-cycle of the clock (50% -> 60%)
+    //
+    // Together, those timing adjustments increase the time spent in the `high`
+    // state by about 30%.
+
+    // Lengthen the time spent at the `high` state on the clock, to give more
+    // head room for higher capacitance cables to raise the signal to 3.3V.
+    hcnt-offset = <250>;
+
+    // Shorten the time spent at the `low` state on the clock, as the fall-time
+    // is virtually instant, in order to not slow down the bit-rate too much.
+    // While it looks like we can further optimize the time spent at the `low`
+    // state when looking at an osciloscope (and thus speed up the I2C transfer
+    // speed for free), the I2C bus becomes unstable once we cross `-200`.
+    lcnt-offset = <(-175)>;
+
     io_exp_gpio: pcal6524@23 {
         compatible = "nxp,pcal6524";
         status = "okay";
